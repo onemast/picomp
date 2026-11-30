@@ -566,11 +566,11 @@ async function encodeJpg(pixels, options, onStep, cleanSource) {
   else if (small) base = { ...options, quality: JPG_SMALL_QUALITY };
   else if (cleanSource) base = { ...options, quality: JPG_CLEAN_SOURCE_QUALITY };
   const single = graphic || small;
-  if (onStep) onStep(single ? 'encoding' : 'full colour');
+  if (onStep) onStep(single ? 'encoding' : 'full color');
   const full = await scoreJpg(pixels, { ...base, chroma_subsample: 1 });
   let half = null;
   if (!single) {
-    if (onStep) onStep('half colour');
+    if (onStep) onStep('half color');
     half = await scoreJpg(pixels, { ...base, chroma_subsample: 2 });
   }
   const useHalf = half !== null && full.score - half.score <= JPG_CHROMA_MAX_LOSS;
@@ -645,10 +645,10 @@ async function convert(file, format, maxWidth) {
     if (src.close) src.close();
     let buf, detail = '';
     if (format === 'png') {
-      const r = await quantizeAdaptive(pixels, n => { meta.textContent = 'Reducing colours (' + n + ')...'; });
+      const r = await quantizeAdaptive(pixels, n => { meta.textContent = 'Reducing colors (' + n + ')...'; });
       meta.textContent = 'Packing...';
       buf = await PicompCodecs.png(r.pixels, f.options);
-      detail = ', ' + r.colors + ' colours';
+      detail = ', ' + r.colors + ' colors';
     } else if (format === 'jpg') {
       const r = await encodeJpg(pixels, f.options, s => { meta.textContent = 'Encoding (' + s + ')...'; }, sourceFormat(file) !== 'jpg');
       buf = r.buf;

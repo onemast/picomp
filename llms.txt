@@ -4,7 +4,7 @@
 
 Picomp compresses and converts images without an account, an upload step, or a file size cap imposed by a server. Every codec runs locally, so the original file stays on the device it was opened on.
 
-Quality is tuned per image rather than fixed at one setting. Each image is encoded, measured against the original, and re-encoded until it meets a quality target, so a photograph and a flat colour graphic are not treated the same way.
+Quality is tuned per image rather than fixed at one setting. Each image is encoded, measured against the original, and re-encoded until it meets a quality target, so a photograph and a flat color graphic are not treated the same way.
 
 ## Formats
 

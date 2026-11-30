@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="stylesheet" href="app.css?v=67">
+<link rel="stylesheet" href="app.css?v=68">
 </head>
 <body>
 <main>
@@ -33,15 +33,15 @@
       <label class="toggle"><input type="checkbox" id="convertOn"><span class="switch" aria-hidden="true"></span><span>Convert format</span></label>
       <div class="seg">
         <label><input type="radio" name="format" value="jpg" checked><span>JPG</span>
-          <span class="tip" role="tooltip">Photos. Smallest for anything camera-like, no transparency. Works everywhere. <a href="https://en.wikipedia.org/wiki/JPEG" target="_blank" rel="noopener">Learn more</a></span></label>
+          <span class="tip" role="tooltip">Lossy compression. No transparency. The most compatible format on the web. <a href="https://en.wikipedia.org/wiki/JPEG" target="_blank" rel="noopener">Learn more</a></span></label>
         <label><input type="radio" name="format" value="png"><span>PNG</span>
-          <span class="tip" role="tooltip">Logos, screenshots, graphics with flat colour or transparency. Photos get big. <a href="https://en.wikipedia.org/wiki/PNG" target="_blank" rel="noopener">Learn more</a></span></label>
+          <span class="tip" role="tooltip">Lossless format with transparency. Larger file sizes. As compatible as JPG. <a href="https://en.wikipedia.org/wiki/PNG" target="_blank" rel="noopener">Learn more</a></span></label>
         <label><input type="radio" name="format" value="webp"><span>WebP</span>
-          <span class="tip" role="tooltip">Photos and graphics, with transparency. 25% smaller than JPG. Works in every browser. <a href="https://en.wikipedia.org/wiki/WebP" target="_blank" rel="noopener">Learn more</a></span></label>
+          <span class="tip" role="tooltip">Lossy compression with transparency. About 25% smaller than JPG. Works in all current browsers. <a href="https://en.wikipedia.org/wiki/WebP" target="_blank" rel="noopener">Learn more</a></span></label>
         <label><input type="radio" name="format" value="avif"><span>AVIF</span>
-          <span class="tip" role="tooltip">Newer than WebP, 20 to 30% smaller again, slower to make. Works in every current browser. <a href="https://en.wikipedia.org/wiki/AVIF" target="_blank" rel="noopener">Learn more</a></span></label>
+          <span class="tip" role="tooltip">Lossy compression with transparency. Smaller than WebP but slower to make. Works in all current browsers. <a href="https://en.wikipedia.org/wiki/AVIF" target="_blank" rel="noopener">Learn more</a></span></label>
         <label><input type="radio" name="format" value="jxl"><span>JXL</span>
-          <span class="tip" role="tooltip">Best quality per byte, but only Safari can display it so far. Good for archiving, not for the web. <a href="https://en.wikipedia.org/wiki/JPEG_XL" target="_blank" rel="noopener">Learn more</a></span></label>
+          <span class="tip" role="tooltip">Lossy compression with transparency. Highest quality for the file size. Only Safari opens it today, so use it for archiving. <a href="https://en.wikipedia.org/wiki/JPEG_XL" target="_blank" rel="noopener">Learn more</a></span></label>
       </div>
     </div>
     <div class="ctl">
@@ -76,11 +76,11 @@
   <ul class="results" id="results" aria-live="polite"></ul>
 
   <dl class="formats-help">
-    <div><dt><a href="https://en.wikipedia.org/wiki/JPEG" target="_blank" rel="noopener">JPG</a></dt><dd>Photos. Smallest for anything camera-like, no transparency. Works everywhere.</dd></div>
-    <div><dt><a href="https://en.wikipedia.org/wiki/PNG" target="_blank" rel="noopener">PNG</a></dt><dd>Logos, screenshots, graphics with flat colour or transparency. Photos get big.</dd></div>
-    <div><dt><a href="https://en.wikipedia.org/wiki/WebP" target="_blank" rel="noopener">WebP</a></dt><dd>Photos and graphics, with transparency. 25% smaller than JPG. Works in every browser.</dd></div>
-    <div><dt><a href="https://en.wikipedia.org/wiki/AVIF" target="_blank" rel="noopener">AVIF</a></dt><dd>Newer than WebP, 20 to 30% smaller again, slower to make. Works in every current browser.</dd></div>
-    <div><dt><a href="https://en.wikipedia.org/wiki/JPEG_XL" target="_blank" rel="noopener">JXL</a></dt><dd>Best quality per byte, but only Safari can display it so far. Good for archiving, not for the web.</dd></div>
+    <div><dt><a href="https://en.wikipedia.org/wiki/JPEG" target="_blank" rel="noopener">JPG</a></dt><dd>Lossy compression. No transparency. The most compatible format on the web.</dd></div>
+    <div><dt><a href="https://en.wikipedia.org/wiki/PNG" target="_blank" rel="noopener">PNG</a></dt><dd>Lossless format with transparency. Larger file sizes. As compatible as JPG.</dd></div>
+    <div><dt><a href="https://en.wikipedia.org/wiki/WebP" target="_blank" rel="noopener">WebP</a></dt><dd>Lossy compression with transparency. About 25% smaller than JPG. Works in all current browsers.</dd></div>
+    <div><dt><a href="https://en.wikipedia.org/wiki/AVIF" target="_blank" rel="noopener">AVIF</a></dt><dd>Lossy compression with transparency. Smaller than WebP but slower to make. Works in all current browsers.</dd></div>
+    <div><dt><a href="https://en.wikipedia.org/wiki/JPEG_XL" target="_blank" rel="noopener">JXL</a></dt><dd>Lossy compression with transparency. Highest quality for the file size. Only Safari opens it today, so use it for archiving.</dd></div>
   </dl>
 </main>
 
@@ -118,6 +118,6 @@
 </script>
 <script src="vendor/pica.min.js"></script>
 <script src="vendor/codecs.js"></script>
-<script src="app.js?v=67"></script>
+<script src="app.js?v=68"></script>
 </body>
 </html>
