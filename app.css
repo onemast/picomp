@@ -65,7 +65,18 @@ h1 {
 }
 .ctl { display: flex; align-items: center; gap: 14px; }
 .formats { flex-wrap: wrap; }
-.width label[for="maxw"] { padding: 0; font-size: 14px; color: var(--muted); }
+/* Resize mode dropdown: sits where the Max width label was and matches the px box */
+.width .mode {
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.width .mode:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .hint { font-size: 13px; color: var(--muted); }
 .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 999px; padding: 3px; transition: opacity .18s ease; }
 /* Dim only the pill text, never the whole row: opacity on an ancestor would fade the tooltips too,
@@ -167,8 +178,8 @@ h1 {
 .toggle input:checked + .switch::after { transform: translateX(16px); }
 .toggle input:focus-visible + .switch { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Resize off: slider, ticks and box fade out and stop reacting */
-.width.off .slider, .width.off .exact, .width.off label[for="maxw"] { opacity: .35; pointer-events: none; }
-.width .slider, .width .exact, .width label[for="maxw"] { transition: opacity .18s ease; }
+.width.off .slider, .width.off .exact, .width.off .mode { opacity: .35; pointer-events: none; }
+.width .slider, .width .exact, .width .mode { transition: opacity .18s ease; }
 /* Ruler slider: a panel with tick marks and labels sits behind a native range input whose track is invisible */
 .slider { position: relative; flex: 1; min-width: 0; height: 44px; }
 .rule {

@@ -70,6 +70,7 @@ const scale = document.getElementById('scale');
 const marker = document.getElementById('marker');
 const resizeOn = document.getElementById('resizeOn');
 const widthBox = document.getElementById('width');
+const resizeMode = document.getElementById('resizeMode');
 const convertOn = document.getElementById('convertOn');
 const formatBox = document.getElementById('formats');
 const metaOn = document.getElementById('metaOn');
@@ -164,10 +165,21 @@ async function decode(file) {
   }
 }
 
-async function resize(src, maxWidth, keepAlpha) {
-  const w = src.naturalWidth || src.width;
-  const h = src.naturalHeight || src.height;
+async function resize(src, maxWidth, keepAlpha, square) {
+  let w = src.naturalWidth || src.width;
+  let h = src.naturalHeight || src.height;
   if (!w || !h) throw new Error('no size');
+  // Square mode: cut the largest centered square out of the source before scaling
+  if (square && w !== h) {
+    const side = Math.min(w, h);
+    const crop = document.createElement('canvas');
+    crop.width = side;
+    crop.height = side;
+    crop.getContext('2d').drawImage(src, Math.floor((w - side) / 2), Math.floor((h - side) / 2), side, side, 0, 0, side, side);
+    src = crop;
+    w = side;
+    h = side;
+  }
   const outW = Math.min(maxWidth, w);
   const outH = Math.max(1, Math.round(h * outW / w));
 
@@ -597,7 +609,7 @@ function sourceFormat(file) {
   return null;
 }
 
-async function convert(file, format, maxWidth) {
+async function convert(file, format, maxWidth, square) {
   const li = el('li', 'row busy');
   const thumb = el('div', 'thumb');
   const info = el('div', 'info');
@@ -634,14 +646,15 @@ async function convert(file, format, maxWidth) {
     // JXL cannot handle very large images in a browser, so cap the width to fit and say so afterwards
     let width = maxWidth, shrunk = false;
     if (format === 'jxl') {
-      const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+      let sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+      if (square) sw = sh = Math.min(sw, sh);
       const outW = Math.min(width, sw);
       if (outW * Math.round(sh * outW / sw) > JXL_MAX_PIXELS) {
         width = Math.floor(Math.sqrt(JXL_MAX_PIXELS * sw / sh));
         shrunk = true;
       }
     }
-    const pixels = await resize(src, width, f.alpha);
+    const pixels = await resize(src, width, f.alpha, square);
     if (src.close) src.close();
     let buf, detail = '';
     if (format === 'png') {
@@ -786,7 +799,9 @@ function addFiles(files) {
   const format = convertOn.checked ? document.querySelector('input[name="format"]:checked').value : null;
   // Resize off: keep the source width, only compress
   const maxWidth = resizeOn.checked ? clampWidth(maxwNum.value) : Infinity;
-  for (const f of files) queue = queue.then(() => convert(f, format, maxWidth));
+  // Square only applies while Resize is on, the same switch that enables its dropdown
+  const square = resizeOn.checked && resizeMode.value === 'square';
+  for (const f of files) queue = queue.then(() => convert(f, format, maxWidth, square));
 }
 
 // Width control: slider and exact number box stay in sync
@@ -808,6 +823,7 @@ function updateResizeState() {
   widthBox.classList.toggle('off', !on);
   maxw.disabled = !on;
   maxwNum.disabled = !on;
+  resizeMode.disabled = !on;
 }
 function updateConvertState() {
   const on = convertOn.checked;
