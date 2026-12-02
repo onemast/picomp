@@ -9,7 +9,7 @@ encoded on the visitor's own device, and the server only delivers the static fil
 
 - Compresses and converts between **JPG, PNG, WebP, AVIF and JXL**
 - Reads **HEIC** and **JXL** as well
-- Optional resize to a chosen width, or to a square (1:1) cropped around the center
+- Optional resize to a chosen width, or to a square (1:1) placed to keep the subject in
 - Optional **EXIF** copying, off by default so location data is not published by accident
 - Picks encoder settings per image rather than using one fixed quality
 

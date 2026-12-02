@@ -165,17 +165,97 @@ async function decode(file) {
   }
 }
 
+// Square crop placement: how far down a tall picture's fallback crop starts, and how much subject detail may sit on the
+// picture's border before the subject counts as running off the frame
+const SQUARE_TOP_LEAN = 0.12;
+const SQUARE_EDGE_TOUCH = 0.15;
+// Picks where the square sits along the long side by finding where the subject is, returns the offset in source pixels
+function squareOffset(src, w, h) {
+  const horiz = w > h, long = horiz ? w : h, short = horiz ? h : w;
+  const center = Math.floor((long - short) / 2);
+  // Tall pictures with no clear answer lean toward the top, where heads usually are
+  const lean = horiz ? center : Math.round((long - short) * SQUARE_TOP_LEAN);
+  // Work on a small copy: fine texture averages out and the scan is instant
+  const S = 160;
+  const sw = horiz ? S : Math.max(2, Math.round(S * w / h));
+  const sh = horiz ? Math.max(2, Math.round(S * h / w)) : S;
+  const c = document.createElement('canvas');
+  c.width = sw;
+  c.height = sh;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, sw, sh);
+  ctx.drawImage(src, 0, 0, sw, sh);
+  const d = ctx.getImageData(0, 0, sw, sh).data;
+  // Background color: the median of the pixels around the border
+  const br = [], bg = [], bb = [];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    if (x > 1 && x < sw - 2 && y > 1 && y < sh - 2) continue;
+    const i = (y * sw + x) * 4;
+    br.push(d[i]); bg.push(d[i + 1]); bb.push(d[i + 2]);
+  }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1];
+  const R = med(br), G = med(bg), B = med(bb);
+  // Score per pixel: how far it is from the background color plus how strong the edge is
+  const luma = new Float32Array(sw * sh), score = new Float32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) luma[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = y * sw + x, j = i * 4;
+    const dist = Math.hypot(d[j] - R, d[j + 1] - G, d[j + 2] - B);
+    const gx = luma[y * sw + Math.min(sw - 1, x + 1)] - luma[y * sw + Math.max(0, x - 1)];
+    const gy = luma[Math.min(sh - 1, y + 1) * sw + x] - luma[Math.max(0, y - 1) * sw + x];
+    score[i] = dist + Math.abs(gx) + Math.abs(gy);
+  }
+  // Noise floor: whatever most of the picture scores is treated as background texture and removed
+  const floor = 3 * med(Array.from(score)) + 8;
+  const n = horiz ? sw : sh, prof = new Float64Array(n);
+  let total = 0, ring = 0, ringN = 0;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const v = Math.max(0, score[y * sw + x] - floor);
+    prof[horiz ? x : y] += v;
+    total += v;
+    if (x < 2 || x >= sw - 2 || y < 2 || y >= sh - 2) { ring += v; ringN++; }
+  }
+  if (total <= 0) return lean;
+  // A subject that runs off the frame was already framed by the photographer, so only a subject floating inside the frame moves the square
+  if ((ring / ringN) / (total / (sw * sh)) > SQUARE_EDGE_TOUCH) return lean;
+  // Subject extent: the span holding the middle 96% of the score
+  let acc = 0, lo = 0, hi = n - 1;
+  for (let i = 0; i < n; i++) { acc += prof[i]; if (acc >= total * 0.02) { lo = i; break; } }
+  acc = 0;
+  for (let i = n - 1; i >= 0; i--) { acc += prof[i]; if (acc >= total * 0.02) { hi = i; break; } }
+  const win = horiz ? sh : sw, maxOff = n - win;
+  let off = 0;
+  if (hi - lo + 1 <= win) {
+    // Subject fits: center the square on it
+    off = Math.round((lo + hi + 1) / 2 - win / 2);
+  } else if (!horiz) {
+    return lean;
+  } else {
+    // Subject is longer than the square: keep as much of it as possible, nearest the center on ties
+    let best = -1, sum = 0;
+    for (let i = 0; i < win; i++) sum += prof[i];
+    for (let o = 0; o <= maxOff; o++) {
+      if (o > 0) sum += prof[o + win - 1] - prof[o - 1];
+      if (sum > best * 1.002 || (sum >= best * 0.998 && Math.abs(o - maxOff / 2) < Math.abs(off - maxOff / 2))) { if (sum > best) best = sum; off = o; }
+    }
+  }
+  off = Math.min(maxOff, Math.max(0, off));
+  return Math.min(long - short, Math.round(off * long / n));
+}
+
 async function resize(src, maxWidth, keepAlpha, square) {
   let w = src.naturalWidth || src.width;
   let h = src.naturalHeight || src.height;
   if (!w || !h) throw new Error('no size');
-  // Square mode: cut the largest centered square out of the source before scaling
+  // Square mode: cut the largest square out of the source before scaling, placed to keep the subject in
   if (square && w !== h) {
     const side = Math.min(w, h);
     const crop = document.createElement('canvas');
     crop.width = side;
     crop.height = side;
-    crop.getContext('2d').drawImage(src, Math.floor((w - side) / 2), Math.floor((h - side) / 2), side, side, 0, 0, side, side);
+    const at = squareOffset(src, w, h);
+    crop.getContext('2d').drawImage(src, w > h ? at : 0, w > h ? 0 : at, side, side, 0, 0, side, side);
     src = crop;
     w = side;
     h = side;

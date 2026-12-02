@@ -14,7 +14,7 @@ Quality is tuned per image rather than fixed at one setting. Each image is encod
 ## Options
 
 - Convert between formats, or compress in place while keeping the original format.
-- Resize by maximum width, up to 2000 pixels, set with a slider or an exact pixel value. A Square (1:1) option crops each image around its center.
+- Resize by maximum width, up to 2000 pixels, set with a slider or an exact pixel value. A Square (1:1) option crops each image to a square placed to keep the subject in.
 - Keep or strip EXIF metadata. Metadata is stripped by default, which removes the GPS location a photo may carry.
 - Drop several images at once. Results download only when chosen.
 
